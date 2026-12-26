@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 服务端权威模拟（纯 C#，无 Unity 依赖）：地图生成、球物理、伤害、崩塌、经验、AI。 -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>BallArena.Sim</AssemblyName>
+    <RootNamespace>BallArena.Sim</RootNamespace>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!--
+    协议单一来源：直接编译 Unity 工程里的那一份 Protocol.cs。
+    这样「加一个快照字段」只改一个文件，两端不可能错位。
+    禁止把 Protocol.cs 复制到本目录 —— 复制就退化成手抄了。
+  -->
+  <ItemGroup>
+    <Compile Include="..\..\..\Assets\Scripts\Net\Protocol.cs" Link="Net\Protocol.cs" />
+    <Compile Include="..\..\..\Assets\Scripts\Net\ShrineRewards.cs" Link="Net\ShrineRewards.cs" />
+  </ItemGroup>
+
+</Project>

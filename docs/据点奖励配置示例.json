@@ -1,0 +1,12 @@
+{
+  "shrines": {
+    "sunXp": 90,
+    "sunXpMode": 1,
+    "sunHeal": 12,
+    "sunHealMode": 1,
+    "moonXp": 45,
+    "moonXpMode": 1,
+    "moonHeal": 30,
+    "moonHealMode": 1
+  }
+}

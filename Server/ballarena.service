@@ -1,0 +1,17 @@
+[Unit]
+Description=Tide Ball Arena server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/BallArenaServer-linux-x64
+ExecStart=%h/BallArenaServer-linux-x64/run.sh
+Restart=on-failure
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=45
+NoNewPrivileges=true
+UMask=0027
+
+[Install]
+WantedBy=default.target

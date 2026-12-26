@@ -1,0 +1,157 @@
+{
+  // 验收专用配置：把崩塌压到 8 秒后开始、每 2 秒崩 40 块，一局 30 秒左右就能打完，
+  // 用来快速验证「客户端 → 服务器 → 开局 → 结算 → 10 秒退出」整条链路。
+  // 正式玩请用 config/server.json。
+  "server": {
+    "port": 7777,
+    "httpPort": 7778,
+    "serverName": "验收服务器（快节奏）",
+    "minPlayers": 1,
+    "maxPlayers": 8,
+    "autoStart": true,
+    "playerTimeoutSeconds": 60,
+    "bindAddress": "127.0.0.1"
+  },
+
+  "match": {
+    "seed": 20261212,
+    "playerCount": 0,
+    "countdownSeconds": 3,
+    "postMatchSeconds": 10,
+    "xpEnabled": true,
+    "upgradeEnabled": true,
+    "aiEnabled": true,
+    "aiCount": 0,
+    "maxMatchSeconds": 300
+  },
+
+  "map": {
+    "cols": 16,
+    "rows": 16,
+    "chunkSize": 8,
+    "zoneWeightBig": 0.35,
+    "zoneWeightParkour": 0.25,
+    "zoneWeightMaze": 0.20,
+    "zoneWeightVertical": 0.20,
+    "mazeWallHeight": 1.3,
+    "verticalStepHeight": 2.5,
+    "spawnMinDistance": 28,
+    "boundaryWallHeight": 14,
+    "platformHeights": [2.4, 3.6, 4.8]
+  },
+
+  "collapse": {
+    "enabled": true,
+    "startDelaySeconds": 8,
+    "waves": 0,
+    "chunksPerWave": 40,
+    "intervalSeconds": 2,
+    "warnSeconds": 1,
+    "order": "edgesInward",
+    "killY": -8
+  },
+
+  "ball": {
+    "maxHealth": 60,
+    "radius": 0.5,
+    "moveForce": 16,
+    "maxSpeed": 11,
+    "moveDrag": 1.2,
+    "jumpForce": 6,
+    "hoverDuration": 0.5,
+    "hoverGravityScale": 0.35,
+    "slamSpeed": 15,
+    "slamGravityScale": 3,
+    "slamMaxDamage": 35,
+    "slamMaxFallHeight": 4.5,
+    "damageExponent": 2,
+    "slamRecovery": 0.5,
+    "slamRadius": 4,
+    "slamExpandSpeed": 22,
+    "slamEdgeDamage": 0.3,
+    "slamFalloffExponent": 1,
+    "slamHeightTolerance": 1,
+    "knockbackForce": 12,
+    "dashSpeed": 25,
+    "dashDuration": 0.18,
+    "dashCooldown": 1
+  },
+
+  "contact": {
+    "minDamage": 2,
+    "maxDamage": 10,
+    "minSpeed": 0.8,
+    "fullSpeed": 12,
+    "cooldown": 0.8,
+    "minKnockback": 0.8,
+    "maxKnockback": 2,
+    "staggerTime": 0.22
+  },
+
+  "ai": {
+    "moveForce": 14,
+    "maxSpeed": 7,
+    "moveDrag": 1.5,
+    "attackRange": 4,
+    "attackCooldown": 2.5,
+    "jumpForce": 5.5,
+    "slamSpeed": 16,
+    "slamDamage": 18,
+    "threatRadius": 8,
+    "dodgeSpeedMul": 1.8,
+    "avoidVoid": true,
+    "jumpOverWalls": true
+  },
+
+  "xp": {
+    "enabled": true,
+    "spawnIntervalSeconds": 0.4,
+    "spawnPerTick": 3,
+    "maxOrbs": 260,
+    "initialBurst": 80,
+    "lifetimeSeconds": 32,
+    "magnetRange": 5,
+    "pickupRadius": 1.0,
+    "pickupRadiusBot": 0.85,
+    "normalXpMin": 1,
+    "normalXpMax": 3,
+    "bigChance": 0.12,
+    "bigXpMin": 4,
+    "bigXpMax": 8,
+    "killTransferRatio": 0.4,
+    "terrainKillWindowSeconds": 1.5,
+    "levelXpTable": [0, 25, 60, 110, 180, 270, 380, 520, 700, 920, 1200, 1550, 2000, 2600, 3400, 4400],
+    "overflowStep": 1200,
+    "overflowGrowth": 200
+  },
+
+  "upgrades": {
+    "enabled": true,
+    "cardsPerLevel": 3,
+    "cards": [
+      { "id": "big_big_big", "name": "大大大", "desc": "球体直径 +20%，冲击波直径 +20%", "tree": "", "requires": "", "weight": 13, "maxStacks": 3,
+        "effects": [ { "stat": "BallScale", "value": 0.20 }, { "stat": "SlamRadius", "value": 0.20 } ] },
+      { "id": "heavy_heavy_heavy", "name": "重重重", "desc": "移动阻尼 +30%，伤害 +20%", "tree": "", "requires": "", "weight": 13, "maxStacks": 3,
+        "effects": [ { "stat": "MoveDrag", "value": 0.30 }, { "stat": "Damage", "value": 0.20 } ] }
+    ]
+  },
+
+  "presentation": {
+    "artStyle": "toon",
+    "masterVolume": 0.55,
+    "musicVolume": 0.55,
+    "sfxVolume": 0.85,
+    "cameraOffsetX": 0,
+    "cameraOffsetY": 12,
+    "cameraOffsetZ": -10,
+    "cameraFar": 320,
+    "musicMode": "stems"
+  },
+
+  "packs": {
+    "enabled": true,
+    "directory": "packs",
+    "defaultPack": "clay-pack",
+    "requireForReady": true
+  }
+}

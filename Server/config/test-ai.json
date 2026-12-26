@@ -1,0 +1,252 @@
+{
+  // ===========================================================================
+  //  小球对战 Demo —— 服务器配置
+  //
+  //  改完保存，在服务器控制台敲 reload 即可生效（对局中改的部分下一局生效）。
+  //  所有数值都可以随便调；下面每一条都写了「改大了会怎样」。
+  //  带 ★ 的是最常改的两块：地图尺寸、崩塌节奏。
+  // ===========================================================================
+
+  "server": {
+    "port": 7777,                       // 游戏端口（TCP）：连服务器就填 地址:7777
+    "httpPort": 7778,                   // 资源包下载端口（HTTP），浏览器可打开 http://地址:7778/packs
+    "serverName": "Boy Next Door",  // 客户端连接成功后会显示这个名字
+    "minPlayers": 1,                    // 最少几个玩家准备齐了才自动开局（1 = 单人也能开）
+    "maxPlayers": 4,                     // AI 实验测试：1 个真人 + 3 个 AI
+    "autoStart": true,                  // true = 人数够且全部准备就自动开始；false = 只能靠命令 start
+    "playerTimeoutSeconds": 30,         // 多久收不到心跳就断开（客户端加载资源包时会卡一下，别设太小）
+    "bindAddress": "0.0.0.0"            // 0.0.0.0 = 局域网可连；只给本机调试就填 127.0.0.1
+  },
+
+  "match": {
+    "seed": 0,                          // 0 = 每局随机地图；填固定数字（如 20261212）= 每局同一张图
+    "playerCount": 0,                   // 场上总球数：0 = 跟随 maxPlayers（AI 数 = 最大玩家数 − 真人玩家数）
+    "countdownSeconds": 3,              // 已弃用：当前流程改为全员就绪后预加载 AI，不再读秒
+    "postMatchSeconds": 10,             // ★ 有人胜出后多少秒客户端自动退出（你要求的 10 秒）
+    "xpEnabled": true,                  // 关掉就没有经验点、不升级
+    "upgradeEnabled": true,             // 关掉就不弹三选一
+    "aiEnabled": true,                  // 关掉 = 只有人类玩家，没有 AI
+    "aiCount": 0,                       // 已废弃：AI 数由「总球数 − 真人」自动决定
+    "maxMatchSeconds": 60               // 单局最长多少秒，超时强制结束（防止卡局）
+  },
+
+  "map": {
+    // ★ 地图尺寸。cols × rows 个区块，每块 chunkSize 米。
+    //   24 × 24 × 8 m = 192 × 192 m（默认，和现在的工程一致）
+    //   正方形 12–64，rows 跟随 cols。
+    "cols": 12,
+    "rows": 12,
+    "chunkSize": 8,
+
+    // 四种地形的出现比例（会自动归一化，随便填）
+    "zoneWeightBig": 0.34,              // B 大平台：开阔、柱子和矮台
+    "zoneWeightParkour": 0.32,          // P 跑酷：镂空地面 + 高台 + 斜坡
+    "zoneWeightMaze": 0.14,             // M 迷宫：4 m 走廊
+    "zoneWeightVertical": 0.20,         // V 垂直差：0 / 2.5 / 5 m 三层台地
+
+    "mazeWallHeight": 1.3,              // 迷宫墙高（球跳 3.5 m，能跳过去；1.3 是手感值）
+    "verticalStepHeight": 2.5,          // 垂直区相邻台地的高差上限
+    "spawnMinDistance": 20,             // ★ 出生点彼此至少隔多少米（小图要调小，如 96 m 图填 20）
+    "boundaryWallHeight": 14,           // 地图四周的隐形墙高
+    "platformHeights": [2.4, 3.6, 4.8]  // 跑酷区高台可用的三档高度
+  },
+
+  "collapse": {
+    "autoPace": true, // waves=0 时按地图面积自动规划 20–32 波，关闭则使用下面的手动列表
+    // ★ 崩塌节奏（大逃杀收缩）。每批 = 等待 intervalSeconds 秒，然后预警 warnSeconds 秒 → 崩掉本批的块。
+    "enabled": true,
+    "startDelaySeconds": 2,             // 小局测试：2 秒后第一批预警
+    "waves": 2,                         // 小局测试：只崩 2 批
+    "chunksPerWave": 12,                // 每批崩几块
+    "waveChunks": [12, 12],             // 逐批块数列表
+    "intervalSeconds": 2,               // 上一批落地到下一批开始预警之间等多久
+    "warnSeconds": 1,                   // 崩塌前红色预警多久（预警结束才真正塌）
+    "order": "edgesInward",             // edgesInward = 外圈先崩；random = 全图随机
+    "killY": -8                         // 掉到这个高度以下判死
+  },
+
+  "ball": {
+    "maxHealth": 60,                    // 满血
+    "radius": 0.5,                      // 球半径（米）
+    "moveForce": 16,                    // 加速度：越小越"沉"
+    "maxSpeed": 11,                     // 水平最大速度
+    "moveDrag": 1.2,                    // 阻尼：越大松手停得越快
+    "jumpForce": 6,                      // 起跳初速（峰高约 3.5 m）
+    "hoverDuration": 0.5,               // 滞空时长
+    "hoverGravityScale": 0.4,          // 滞空期重力倍率（越小飘得越久）
+    "slamSpeed": 15,                    // 下砸初速
+    "slamGravityScale": 3,              // 下砸期重力倍率
+    "slamMaxDamage": 35,                // 下砸满伤害（下落 4.5 m 时达到）
+    "slamMaxFallHeight": 4.5,           // 达到满伤害所需下落高度
+    "damageExponent": 2,                // 伤害曲线指数（2 = 平方，低高度惩罚重）
+    "slamRecovery": 0.5,                // 落地僵直
+    "slamRadius": 4,                    // 冲击波半径
+    "slamExpandSpeed": 22,              // 波前扩散速度（越大越难躲）
+    "slamEdgeDamage": 0.3,              // 边缘保留的伤害比例
+    "slamFalloffExponent": 1,           // 伤害衰减曲线
+    "slamHeightTolerance": 1,           // 垂直容差：高出落点超过这个值的球躲过冲击波
+    "knockbackForce": 12,               // 冲击波击退力
+    "dashSpeed": 25,                    // 冲刺速度
+    "dashDuration": 0.18,               // 冲刺时长
+    "dashCooldown": 1                   // 冲刺冷却
+  },
+
+  "skill": {
+    "cooldownSeconds": 8,
+    "radius": 5,
+    "damage": 24,
+    "knockbackForce": 14
+  },
+
+  "contact": {
+    "minDamage": 2,                     // 轻轻碰一下的保底伤害
+    "maxDamage": 10,                    // 高速对撞的满伤害
+    "minSpeed": 0.8,                    // 低于这个相对速度不算碰撞攻击
+    "fullSpeed": 12,                    // 达到这个相对速度就是满伤害
+    "cooldown": 0.8,                    // 同一颗球两次碰撞攻击的间隔
+    "minKnockback": 0.8,                // 击退位移（米）
+    "maxKnockback": 2,
+    "staggerTime": 0.22                 // 被撞后失控时长
+  },
+
+  "ai": {
+    "moveForce": 14,
+    "maxSpeed": 7,
+    "moveDrag": 1.5,
+    "attackRange": 4,                   // 进入这个距离准备起跳下砸
+    "attackCooldown": 2.5,
+    "jumpForce": 5.5,
+    "slamSpeed": 16,
+    "slamDamage": 18,
+    "threatRadius": 8,                  // 这个范围内有冲击波就闪避
+    "dodgeSpeedMul": 1.8,
+    "avoidVoid": true,                  // 避开虚空（关掉 AI 会自己跳下去）
+    "jumpOverWalls": true,              // 内置 AI 会翻 1.3 m 矮墙
+
+    // 外部大脑权重表：每颗 AI 球开局前按权重独立抽一个程序。
+    // 键名对应 ai/brains/<键名>.py；权重自动归一化，0/负数忽略。
+    // builtin = 服务端内置 BotThink，可一起参与抽取。
+    "brain": {
+      "hunter": 0.3,
+      "collector": 0.4,
+      "balanced": 0.3
+    },
+
+    // 外部大脑进程的全局参数（不按每颗球单独配置）。
+    "python": "python",                 // 默认 python；Windows 发布包优先使用内置 runtime/python/python.exe
+    "decisionHz": 15,                   // 每秒推送多少次观察；24 球规模下比 20Hz 更稳
+    "readyTimeoutMs": 30000,            // 最多等 Python 发 ready 多久，超时本局回退 builtin
+    "actionTtlMs": 1200,                // 多久收不到新动作就回退 builtin
+    "maxObservedOrbs": 36,              // 每帧只给最近若干个经验点，控制管道流量
+    "orbSenseRadius": 48                // 经验点感知半径（米）
+  },
+
+  "xp": {
+    "enabled": true,
+    "spawnIntervalSeconds": 0.15,        // 每隔多久撒一次经验点
+    "spawnPerTick": 5,                   // 每次撒几个
+    "maxOrbs": 300,                      // 场上上限
+    "initialBurst": 100,                 // 开局先撒多少个
+    "lifetimeSeconds": 24,              // 经验点存活时间
+    "magnetRange": 3,                   // 几米内开始吸附
+    "pickupRadius": 1.0,                // 玩家吸取半径
+    "pickupRadiusBot": 1.0,            // AI 吸取半径
+    "normalXpMin": 1,                   // 普通经验点的经验值范围
+    "normalXpMax": 3,
+    "bigChance": 0.12,                  // 大经验点概率
+    "bigXpMin": 4,
+    "bigXpMax": 8,
+    "killTransferRatio": 0.4,           // 击杀能夺走对方多少比例的累计经验
+    "terrainKillWindowSeconds": 1.5,    // 坠亡前这么久内挨过打，击杀算给打你的人
+
+    // 升级曲线：索引 = 等级 - 1，值 = 升到该级所需的「累计」经验
+    "levelXpTable": [0, 25, 60, 100, 150, 210, 290, 390, 500, 630, 870, 1020, 1250, 1500, 1800, 2200, 2550, 3000],
+    "overflowStep": 500,               // 表尾之后每级多加多少
+    "overflowGrowth": 50               // 并且每高一级再多要多少
+  },
+
+  "upgrades": {
+    "enabled": true,
+    "cardsPerLevel": 3,                 // 每级给几张卡
+    "cardColorWeights": {
+      "blue": 0.48,
+      "purple": 0.39,
+      "gold": 0.13
+    },
+    // 加一条强化 = 复制一段改 id/name/desc/weight/effects。
+    // stat 可用：BallScale / SlamRadius / Damage / ContactDamage / Knockback / MoveDrag /
+    //   MaxSpeed / MoveForce / JumpForce / HoverDuration / MaxHealth / DashSpeed /
+    //   DashCooldown / SlamMaxDamage / SlamExpandSpeed / SlamHeightTolerance /
+    //   PickupRadius / XpGain / DamageTaken / Lifesteal / ExtraJumps /
+    //   HealOnPickupChance / HealOnPickupAmount / SkillUnlock
+    // value 是百分比（0.2 = +20%），SlamHeightTolerance 是「米」，
+    // ExtraJumps 是次数，HealOnPickupAmount 是生命值，SkillUnlock 填 1 表示解锁。
+  "cards": [
+    {"id": "base_vitality", "name": "生命储备", "desc": "最大生命 +20%（同时补满新增部分）", "tree": "", "requires": "", "weight": 8, "maxStacks": 3, "effects": [{"stat": "MaxHealth", "value": 0.2}]},
+    {"id": "base_thick", "name": "厚皮", "desc": "受到的伤害 -8%", "tree": "", "requires": "", "weight": 8, "maxStacks": 2, "effects": [{"stat": "DamageTaken", "value": -0.08}]},
+    {"id": "base_might", "name": "蛮力", "desc": "造成伤害 +15%", "tree": "", "requires": "", "weight": 8, "maxStacks": 3, "effects": [{"stat": "Damage", "value": 0.15}]},
+    {"id": "base_swift", "name": "轻快", "desc": "最大速度 +10%，移动加速度 +12%", "tree": "", "requires": "", "weight": 8, "maxStacks": 3, "effects": [{"stat": "MaxSpeed", "value": 0.1}, {"stat": "MoveForce", "value": 0.12}]},
+    {"id": "base_leap", "name": "弹跳", "desc": "跳跃力 +10%，滞空时长 +20%", "tree": "", "requires": "", "weight": 7, "maxStacks": 3, "effects": [{"stat": "JumpForce", "value": 0.1}, {"stat": "HoverDuration", "value": 0.2}]},
+    {"id": "base_slam", "name": "砸击", "desc": "下砸满伤害 +15%", "tree": "", "requires": "", "weight": 8, "maxStacks": 3, "effects": [{"stat": "SlamMaxDamage", "value": 0.15}]},
+    {"id": "base_quake", "name": "余震", "desc": "冲击波直径 +15%", "tree": "", "requires": "", "weight": 7, "maxStacks": 3, "effects": [{"stat": "SlamRadius", "value": 0.15}]},
+    {"id": "base_ram", "name": "冲撞", "desc": "碰撞伤害 +20%，击退距离 +20%", "tree": "", "requires": "", "weight": 7, "maxStacks": 3, "effects": [{"stat": "ContactDamage", "value": 0.2}, {"stat": "Knockback", "value": 0.2}]},
+    {"id": "base_dash", "name": "闪身", "desc": "冲刺速度 +20%", "tree": "", "requires": "", "weight": 7, "maxStacks": 3, "effects": [{"stat": "DashSpeed", "value": 0.2}]},
+    {"id": "base_magnet", "name": "磁吸", "desc": "经验点吸取半径 +35%，经验获取 +12%", "tree": "", "requires": "", "weight": 7, "maxStacks": 3, "effects": [{"stat": "PickupRadius", "value": 0.35}, {"stat": "XpGain", "value": 0.12}]},
+    {"id": "giant_01", "name": "膨胀", "desc": "球体直径 +16%，最大生命 +23%", "tree": "巨像", "requires": "", "weight": 40, "maxStacks": 1, "effects": [{"stat": "BallScale", "value": 0.16}, {"stat": "MaxHealth", "value": 0.23}]},
+    {"id": "giant_02", "name": "沉肩", "desc": "最大生命 +23%，移动阻尼 +7%", "tree": "巨像", "requires": "giant_01", "weight": 40, "maxStacks": 1, "effects": [{"stat": "MaxHealth", "value": 0.23}, {"stat": "MoveDrag", "value": 0.07}]},
+    {"id": "giant_03", "name": "压顶", "desc": "冲击波直径 +20%，球体直径 +13%", "tree": "巨像", "requires": "giant_02", "weight": 40, "maxStacks": 1, "effects": [{"stat": "SlamRadius", "value": 0.2}, {"stat": "BallScale", "value": 0.13}]},
+    {"id": "giant_04", "name": "磐石", "desc": "受到的伤害 -10%，最大生命 +26%", "tree": "巨像", "requires": "giant_03", "weight": 40, "maxStacks": 1, "effects": [{"stat": "DamageTaken", "value": -0.1}, {"stat": "MaxHealth", "value": 0.26}]},
+    {"id": "giant_05", "name": "撼地", "desc": "下砸满伤害 +26%，击退距离 +26%，球体直径 +16%", "tree": "巨像", "requires": "giant_04", "weight": 40, "maxStacks": 1, "effects": [{"stat": "SlamMaxDamage", "value": 0.26}, {"stat": "Knockback", "value": 0.26}, {"stat": "BallScale", "value": 0.16}]},
+    {"id": "giant_06", "name": "灭世巨像", "desc": "球体直径 +33%，最大生命 +59%，冲击波直径 +33%，受到的伤害 -16%", "tree": "巨像", "requires": "giant_05", "weight": 55, "maxStacks": 1, "effects": [{"stat": "BallScale", "value": 0.33}, {"stat": "MaxHealth", "value": 0.59}, {"stat": "SlamRadius", "value": 0.33}, {"stat": "DamageTaken", "value": -0.16}]},
+    {"id": "giant_07", "name": "鲸吞", "desc": "最终强化：造成伤害的 15% 转化为自身生命", "tree": "巨像", "requires": "giant_06", "weight": 40, "maxStacks": 1, "effects": [{"stat": "Lifesteal", "value": 0.15}]},
+    {"id": "heavy_01", "name": "蓄力", "desc": "下砸满伤害 +17%", "tree": "重锤", "requires": "", "weight": 40, "maxStacks": 1, "effects": [{"stat": "SlamMaxDamage", "value": 0.17}]},
+    {"id": "heavy_02", "name": "坠势", "desc": "冲击波扩散速度 +20%，下砸满伤害 +12%", "tree": "重锤", "requires": "heavy_01", "weight": 40, "maxStacks": 1, "effects": [{"stat": "SlamExpandSpeed", "value": 0.2}, {"stat": "SlamMaxDamage", "value": 0.12}]},
+    {"id": "heavy_03", "name": "震荡", "desc": "冲击波直径 +23%，击退距离 +17%", "tree": "重锤", "requires": "heavy_02", "weight": 40, "maxStacks": 1, "effects": [{"stat": "SlamRadius", "value": 0.23}, {"stat": "Knockback", "value": 0.17}]},
+    {"id": "heavy_04", "name": "贯地", "desc": "冲击波垂直容差 +0.7 m，造成伤害 +23%", "tree": "重锤", "requires": "heavy_03", "weight": 40, "maxStacks": 1, "effects": [{"stat": "SlamHeightTolerance", "value": 0.7}, {"stat": "Damage", "value": 0.23}]},
+    {"id": "heavy_05", "name": "陨星", "desc": "下砸满伤害 +29%，冲击波扩散速度 +26%", "tree": "重锤", "requires": "heavy_04", "weight": 40, "maxStacks": 1, "effects": [{"stat": "SlamMaxDamage", "value": 0.29}, {"stat": "SlamExpandSpeed", "value": 0.26}]},
+    {"id": "heavy_06", "name": "天崩地裂", "desc": "下砸满伤害 +46%，冲击波直径 +35%，造成伤害 +35%，冲击波垂直容差 +0.8 m", "tree": "重锤", "requires": "heavy_05", "weight": 55, "maxStacks": 1, "effects": [{"stat": "SlamMaxDamage", "value": 0.46}, {"stat": "SlamRadius", "value": 0.35}, {"stat": "Damage", "value": 0.35}, {"stat": "SlamHeightTolerance", "value": 0.8}]},
+    {"id": "heavy_07", "name": "震地", "desc": "解锁 R 震地冲击波，吸取经验球减少 0.25 秒冷却", "tree": "重锤", "requires": "heavy_06", "weight": 40, "maxStacks": 1, "effects": [{"stat": "SkillUnlock", "value": 1}, {"stat": "OrbCharge", "value": 0.25}]},
+    {"id": "swift_01", "name": "轻身", "desc": "最大速度 +12%，移动加速度 +15%", "tree": "疾影", "requires": "", "weight": 40, "maxStacks": 1, "effects": [{"stat": "MaxSpeed", "value": 0.12}, {"stat": "MoveForce", "value": 0.15}]},
+    {"id": "swift_02", "name": "掠风", "desc": "冲刺速度 +30%，跳跃力 +9%", "tree": "疾影", "requires": "swift_01", "weight": 40, "maxStacks": 1, "effects": [{"stat": "DashSpeed", "value": 0.3}, {"stat": "JumpForce", "value": 0.09}]},
+    {"id": "swift_03", "name": "灵巧", "desc": "冲刺冷却 -15%，滞空时长 +18%", "tree": "疾影", "requires": "swift_02", "weight": 40, "maxStacks": 1, "effects": [{"stat": "DashCooldown", "value": -0.15}, {"stat": "HoverDuration", "value": 0.18}]},
+    {"id": "swift_04", "name": "残影", "desc": "最大速度 +15%，移动阻尼 -9%（更滑）", "tree": "疾影", "requires": "swift_03", "weight": 40, "maxStacks": 1, "effects": [{"stat": "MaxSpeed", "value": 0.15}, {"stat": "MoveDrag", "value": -0.09}]},
+    {"id": "swift_05", "name": "突袭", "desc": "碰撞伤害 +36%，击退距离 +18%，移动加速度 +18%", "tree": "疾影", "requires": "swift_04", "weight": 40, "maxStacks": 1, "effects": [{"stat": "ContactDamage", "value": 0.36}, {"stat": "Knockback", "value": 0.18}, {"stat": "MoveForce", "value": 0.18}]},
+    {"id": "swift_06", "name": "瞬影", "desc": "最大速度 +15%，冲刺速度 +60%，冲刺冷却 -21%，碰撞伤害 +54%，滞空时长 +18%，移动加速度 +21%", "tree": "疾影", "requires": "swift_05", "weight": 55, "maxStacks": 1, "effects": [{"stat": "MaxSpeed", "value": 0.15}, {"stat": "DashSpeed", "value": 0.6}, {"stat": "DashCooldown", "value": -0.21}, {"stat": "ContactDamage", "value": 0.54}, {"stat": "HoverDuration", "value": 0.18}, {"stat": "MoveForce", "value": 0.21}]},
+    {"id": "swift_07", "name": "踏空", "desc": "最终强化：解锁二段跳，空中可再跳一次；空中跳跃用完后再按跳跃键下砸", "tree": "疾影", "requires": "swift_06", "weight": 40, "maxStacks": 1, "effects": [{"stat": "ExtraJumps", "value": 1}]},
+    {"id": "scav_01", "name": "拾取", "desc": "经验点吸取半径 +24%，经验获取 +12%", "tree": "拾荒", "requires": "", "weight": 40, "maxStacks": 1, "effects": [{"stat": "PickupRadius", "value": 0.24}, {"stat": "XpGain", "value": 0.12}]},
+    {"id": "scav_02", "name": "贪心", "desc": "经验获取 +19%，最大生命 +12%", "tree": "拾荒", "requires": "scav_01", "weight": 40, "maxStacks": 1, "effects": [{"stat": "XpGain", "value": 0.19}, {"stat": "MaxHealth", "value": 0.12}]},
+    {"id": "scav_03", "name": "觅食", "desc": "经验点吸取半径 +29%，经验获取 +17%", "tree": "拾荒", "requires": "scav_02", "weight": 40, "maxStacks": 1, "effects": [{"stat": "PickupRadius", "value": 0.29}, {"stat": "XpGain", "value": 0.17}]},
+    {"id": "scav_04", "name": "厚甲", "desc": "最大生命 +17%，受到的伤害 -7%", "tree": "拾荒", "requires": "scav_03", "weight": 40, "maxStacks": 1, "effects": [{"stat": "MaxHealth", "value": 0.17}, {"stat": "DamageTaken", "value": -0.07}]},
+    {"id": "scav_05", "name": "掠夺", "desc": "经验点吸取半径 +43%，经验获取 +24%", "tree": "拾荒", "requires": "scav_04", "weight": 40, "maxStacks": 1, "effects": [{"stat": "PickupRadius", "value": 0.43}, {"stat": "XpGain", "value": 0.24}]},
+    {"id": "scav_06", "name": "饕餮", "desc": "经验获取 +24%，最大生命 +19%，受到的伤害 -7%", "tree": "拾荒", "requires": "scav_05", "weight": 55, "maxStacks": 1, "effects": [{"stat": "XpGain", "value": 0.24}, {"stat": "MaxHealth", "value": 0.19}, {"stat": "DamageTaken", "value": -0.07}]},
+    {"id": "scav_07", "name": "甘露", "desc": "最终强化：吸取经验球时有 25% 概率回复 4 点生命", "tree": "拾荒", "requires": "scav_06", "weight": 40, "maxStacks": 1, "effects": [{"stat": "HealOnPickupChance", "value": 0.25}, {"stat": "HealOnPickupAmount", "value": 4}]},
+    {"id": "reef_01", "name": "潮汐", "desc": "冲刺冷却 -12%，移动加速度 +8%", "tree": "潮术", "requires": "", "weight": 44, "maxStacks": 1, "effects": [{"stat": "DashCooldown", "value": -0.12}, {"stat": "MoveForce", "value": 0.08}]},
+    {"id": "reef_02", "name": "涌浪", "desc": "解锁 R 震地冲击波，冲击波扩散速度 +15%", "tree": "潮术", "requires": "reef_01", "weight": 44, "maxStacks": 1, "effects": [{"stat": "SkillUnlock", "value": 1}, {"stat": "SlamExpandSpeed", "value": 0.15}]},
+    {"id": "reef_03", "name": "回流", "desc": "每次吸取经验球，R 技能冷却减少 0.35 秒", "tree": "潮术", "requires": "reef_02", "weight": 44, "maxStacks": 1, "effects": [{"stat": "OrbCharge", "value": 0.35}]},
+    {"id": "reef_guard", "name": "折光", "desc": "冲刺期间受到的伤害降低 45%", "tree": "潮术", "requires": "reef_01", "weight": 44, "maxStacks": 1, "effects": [{"stat": "DashGuard", "value": 0.45}]},
+    {"id": "swift_b", "name": "踏浪", "desc": "伤害达到 8 的下砸使冲刺冷却减少 0.6 秒", "tree": "疾影", "requires": "swift_02", "weight": 44, "maxStacks": 1, "effects": [{"stat": "SlamRefund", "value": 0.6}]},
+    {"id": "giant_b", "name": "守心", "desc": "生命不高于 35% 时额外减伤 25%", "tree": "巨像", "requires": "giant_02", "weight": 44, "maxStacks": 1, "effects": [{"stat": "LastStand", "value": 0.25}]},
+    {"id": "heavy_b", "name": "破阵", "desc": "解锁 R 震地冲击波，冲击波直径 +12%", "tree": "重锤", "requires": "heavy_02", "weight": 44, "maxStacks": 1, "effects": [{"stat": "SkillUnlock", "value": 1}, {"stat": "SlamRadius", "value": 0.12}]},
+    {"id": "scav_b", "name": "灵露", "desc": "造成伤害的 8% 转化为自身生命", "tree": "拾荒", "requires": "scav_02", "weight": 44, "maxStacks": 1, "effects": [{"stat": "Lifesteal", "value": 0.08}]}
+  ]
+  },
+
+  "presentation": {
+    "artStyle": "toon",                 // toon 卡通 / neon 霓虹（会被资源包里的 pack.json 覆盖）
+    "masterVolume": 0.55,               // 客户端首次启动的默认音量（玩家改过就以玩家设置为准）
+    "musicVolume": 0.55,
+    "sfxVolume": 0.85,
+    "cameraOffsetX": 0,                 // 相机水平偏移；0 = 玩家在画面中央
+    "cameraOffsetY": 12,
+    "cameraOffsetZ": -10,
+    "cameraFar": 320,
+    "musicMode": "stems"                // stems = 现在的 5 层叠层；playlist = 顺序播放（暂未实现）
+  },
+
+  "packs": {
+    "enabled": true,                    // 关掉后客户端「使用网络资源」永远拿不到包
+    "directory": "packs",               // 资源包 zip 放这个目录（相对服务器 exe）
+    "defaultPack": "tide-pack",     // 客户端设置里默认选中的包（留空 = 不预选）
+    "requireForReady": true             // 开了「使用网络资源」就必须下载成功才能点准备
+  }
+}
